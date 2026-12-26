@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Board">
+<meta name="theme-color" content="#0f2a3d"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><title>Board</title>
+<style id="ls">body{margin:0;background:#0f2a3d;color:#cfe0ec;font:15px -apple-system,system-ui,sans-serif}#ld{padding:calc(60px + env(safe-area-inset-top)) 22px;line-height:1.45}</style>
+</head><body><div id="ld">Loading...</div><script>
+(function(){var ld=document.getElementById('ld');function say(t){ld.textContent=t;}
+function b64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function key(){var s=location.hash.match(/(?:^#|&)s=([A-Za-z0-9_-]{43})/);if(s){try{localStorage.setItem('sbk',s[1]);}catch(e){}}
+var m=location.hash.match(/(?:^#|&)k=([A-Za-z0-9_-]{43})/);if(m){try{localStorage.setItem('bk',m[1]);}catch(e){}return m[1];}
+try{return localStorage.getItem('bk');}catch(e){return null;}}
+window.addEventListener('hashchange',function(){if(/(?:^#|&)k=/.test(location.hash))location.reload();});
+var T0=Date.now();document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-T0>300000)location.reload();});
+var k=key();if(!k){say('The key is not on this phone yet. Open the install link once.');return;}
+function get(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.arrayBuffer();});}
+function dec(ck,buf){var u=new Uint8Array(buf);return crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},ck,u.slice(12)).then(function(p){
+return new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}).then(JSON.parse);}
+crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']).then(function(ck){
+return Promise.all([get('p.enc'),get('m.enc'),get('d.enc')]).then(function(a){return Promise.all(a.map(function(b){return dec(ck,b);}));});
+}).then(function(r){var P=r[0];window.__R=[r[1],r[2]];
+var st=document.createElement('style');st.textContent=P.css;document.head.appendChild(st);var ls=document.getElementById('ls');if(ls)ls.remove();
+if(P.icon){document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(function(l){l.remove();});
+['apple-touch-icon','icon'].forEach(function(n){var l=document.createElement('link');l.rel=n;l.href='data:image/png;base64,'+P.icon;document.head.appendChild(l);});}
+document.body.innerHTML=P.html;P.js.forEach(function(c){var s=document.createElement('script');s.textContent=c;document.body.appendChild(s);});
+}).catch(function(e){say(e&&e.name==='OperationError'?'The key on this phone does not fit. Scan the QR on the PC again and add the page to the Home Screen again.':
+'Could not open'+(e&&e.message?' ('+e.message+')':'')+'. Close the app and open it again.');});})();
+</script></body></html>
